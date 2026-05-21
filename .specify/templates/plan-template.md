@@ -40,7 +40,10 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+**Code Quality Gate**: All code MUST pass linting/type-checking, code reviews required
+**Testing Gate**: TDD mandatory, 80%+ coverage, integration tests for contracts
+**UX Consistency Gate**: CLI follows stdin/args → stdout, errors → stderr, JSON + human output
+**Performance Gate**: Documented performance characteristics, synchronous <100ms ops
 
 ## Project Structure
 
