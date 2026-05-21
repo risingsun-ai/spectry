@@ -12,17 +12,18 @@
 
 ### User Story 1 - User Registration and Authentication (Priority: P1)
 
-Users can create accounts and sign in to access the subscription blog platform with different permission levels based on subscription status.
+Users can create accounts and sign in to access the subscription blog platform with different permission levels based on subscription status. Authentication supports email/password and OAuth PKCE/credential flow.
 
 **Why this priority**: Core functionality required for all other features to work. Without authentication, users cannot subscribe or access content.
 
-**Independent Test**: A new user can register with email/password and successfully log in, receiving appropriate access based on subscription level.
+**Independent Test**: A new user can register with email/password or authenticate via OAuth PKCE/credential flow and successfully log in, receiving appropriate access based on subscription level.
 
 **Acceptance Scenarios**:
 
 1. **Given** a user is on the signup page, **When** they provide valid email and password, **Then** an account is created and they are logged in
-2. **Given** a user has an existing account, **When** they provide correct credentials, **Then** they are authenticated and redirected to their dashboard
-3. **Given** a user enters incorrect credentials, **When** they attempt to sign in, **Then** they see an error message and remain on the login page
+2. **Given** a user selects OAuth login, **When** they complete the OAuth flow, **Then** they are authenticated and redirected to their dashboard
+3. **Given** a user has an existing account, **When** they provide correct credentials, **Then** they are authenticated and redirected to their dashboard
+4. **Given** a user enters incorrect credentials, **When** they attempt to sign in, **Then** they see an error message and remain on the login page
 
 ---
 
@@ -118,7 +119,9 @@ The platform supports donation functionality and ad placement for additional rev
 ### Functional Requirements
 
 - **FR-001**: System MUST allow users to register with email and password
-- **FR-002**: System MUST authenticate users and maintain session state
+- **FR-002**: System MUST authenticate users via email/password or OAuth PKCE/credential flow
+- **FR-003**: System MUST validate email format during registration
+- **FR-004**: Users MUST be able to reset their password via email
 - **FR-003**: Users MUST be able to view and select subscription tiers
 - **FR-004**: System MUST process subscription payments and record transactions
 - **FR-005**: System MUST restrict content access based on subscription tier
@@ -129,10 +132,11 @@ The platform supports donation functionality and ad placement for additional rev
 - **FR-010**: System MUST support donation processing
 - **FR-011**: System MUST display ads based on subscription tier
 - **FR-012**: System MUST provide admin settings for ads and donations
+- **FR-013**: System MUST send password reset emails to registered users
 
 ### Key Entities
 
-- **User**: Represents blog readers with email, password hash, subscription status
+- **User**: Represents blog readers with email, password hash, OAuth provider info, subscription status
 - **Subscription**: Tracks tier type, start/end dates, payment history
 - **Post**: Blog content with title, body, author, category, premium flag
 - **Category**: Content classification for organizing posts
@@ -156,6 +160,11 @@ The platform supports donation functionality and ad placement for additional rev
 - Payment processing will use a standard payment gateway (e.g., Stripe)
 - Email verification is not required for initial signup
 - Mobile support is out of scope for v1
-- Only email/password authentication is supported (no OAuth)
 - Admin dashboard is web-based only
 - Comments are moderated by default and require admin approval
+
+## Clarifications
+
+### Session 2025-05-21
+
+- Q: Which authentication methods should be supported? → A: Email/password + OAuth PKCE + Credential flow
