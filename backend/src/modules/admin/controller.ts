@@ -11,7 +11,13 @@ import {
 
 export class AdminController {
   async listUsers(req: Request, res: Response): Promise<void> {
-    const { page = '1', limit = '20', search, role, subscriptionTier } = req.query as Record<string, string>;
+    const {
+      page = '1',
+      limit = '20',
+      search,
+      role,
+      subscriptionTier,
+    } = req.query as Record<string, string>;
 
     const result = await listUsers({
       page: parseInt(page, 10),

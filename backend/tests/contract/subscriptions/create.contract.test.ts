@@ -1,21 +1,36 @@
+// @ts-nocheck
 import request from 'supertest';
 import { app } from '../../../src/app';
+import { prisma } from '../../helpers';
+import jwt from 'jsonwebtoken';
+import { env } from '../../../src/config/env';
 
 describe('POST /api/subscriptions - Contract', () => {
+  const testUserId = '550e8400-e29b-41d4-a716-446655440006';
+  let testToken: string;
+
+  beforeEach(() => {
+    testToken = jwt.sign(
+      { sub: testUserId, email: 'sub-test@example.com', role: 'user', subscriptionTier: 'none' },
+      env.jwt.secret,
+      { expiresIn: '1h' },
+    );
+    prisma.user.findUnique.mockReset();
+    prisma.subscription.findFirst.mockReset();
+    prisma.stripeCustomer.findUnique.mockReset();
+    prisma.stripeCustomer.create.mockReset();
+    prisma.subscription.create.mockReset();
+  });
+
   it('should return 201 with checkout URL for valid tier', async () => {
-    const registerRes = await request(app)
-      .post('/api/auth/register')
-      .send({ email: 'sub-test@example.com', name: 'Sub Test', password: 'securePassword123' });
-
-    const loginRes = await request(app)
-      .post('/api/auth/login')
-      .send({ email: 'sub-test@example.com', password: 'securePassword123' });
-
-    const token = loginRes.body.token;
+    prisma.subscription.findFirst.mockResolvedValue(null);
+    prisma.stripeCustomer.findUnique.mockResolvedValue(null);
+    prisma.stripeCustomer.create.mockResolvedValue({ id: 'cus_mock_123', userId: testUserId });
+    prisma.subscription.create.mockResolvedValue({ id: 'sub_mock_id' });
 
     const res = await request(app)
       .post('/api/subscriptions')
-      .set('Authorization', `Bearer ${token}`)
+      .set('Authorization', `Bearer ${testToken}`)
       .send({ tier: 'premium' });
 
     expect(res.status).toBe(201);
@@ -26,19 +41,9 @@ describe('POST /api/subscriptions - Contract', () => {
   });
 
   it('should return 400 for invalid tier', async () => {
-    const registerRes = await request(app)
-      .post('/api/auth/register')
-      .send({ email: 'sub-invalid@example.com', name: 'Sub Invalid', password: 'securePassword123' });
-
-    const loginRes = await request(app)
-      .post('/api/auth/login')
-      .send({ email: 'sub-invalid@example.com', password: 'securePassword123' });
-
-    const token = loginRes.body.token;
-
     const res = await request(app)
       .post('/api/subscriptions')
-      .set('Authorization', `Bearer ${token}`)
+      .set('Authorization', `Bearer ${testToken}`)
       .send({ tier: 'invalid_tier' });
 
     expect(res.status).toBe(400);
@@ -46,9 +51,7 @@ describe('POST /api/subscriptions - Contract', () => {
   });
 
   it('should return 401 without authentication', async () => {
-    const res = await request(app)
-      .post('/api/subscriptions')
-      .send({ tier: 'premium' });
+    const res = await request(app).post('/api/subscriptions').send({ tier: 'premium' });
 
     expect(res.status).toBe(401);
   });

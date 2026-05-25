@@ -16,9 +16,13 @@ describe('Content gating - Integration', () => {
   });
 
   it('should return paywall for premium post without subscription', async () => {
-    const registerRes = await request(app)
+    await request(app)
       .post('/api/auth/register')
-      .send({ email: 'gating-test@example.com', name: 'Gating Test', password: 'securePassword123' });
+      .send({
+        email: 'gating-test@example.com',
+        name: 'Gating Test',
+        password: 'securePassword123',
+      });
 
     const loginRes = await request(app)
       .post('/api/auth/login')

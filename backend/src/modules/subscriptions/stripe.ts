@@ -26,7 +26,11 @@ export async function getOrCreateStripeCustomer(userId: string, email: string): 
   return customer.id;
 }
 
-export async function createCheckoutSession(userId: string, email: string, tier: string): Promise<{ checkoutUrl: string; sessionId: string }> {
+export async function createCheckoutSession(
+  userId: string,
+  email: string,
+  tier: string,
+): Promise<{ checkoutUrl: string; sessionId: string }> {
   const activeSub = await prisma.subscription.findFirst({
     where: { userId, status: 'active' },
   });
@@ -88,7 +92,12 @@ export function getSubscriptionTiers() {
         price: 9.99,
         currency: 'USD',
         interval: 'month',
-        features: ['All Basic features', 'Access to standard content', 'Priority support', 'Monthly Q&A sessions'],
+        features: [
+          'All Basic features',
+          'Access to standard content',
+          'Priority support',
+          'Monthly Q&A sessions',
+        ],
       },
       {
         id: 'premium',
@@ -96,7 +105,13 @@ export function getSubscriptionTiers() {
         price: 19.99,
         currency: 'USD',
         interval: 'month',
-        features: ['All Standard features', 'Access to premium content', 'No ads', 'Early access to new content', 'Direct messaging with authors'],
+        features: [
+          'All Standard features',
+          'Access to premium content',
+          'No ads',
+          'Early access to new content',
+          'Direct messaging with authors',
+        ],
       },
     ],
   };

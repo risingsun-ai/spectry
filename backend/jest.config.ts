@@ -12,7 +12,11 @@ const config: Config = {
     '^@modules/(.*)$': '<rootDir>/src/modules/$1',
     '^@middleware/(.*)$': '<rootDir>/src/middleware/$1',
     '^@utils/(.*)$': '<rootDir>/src/utils/$1',
-    '^@prisma/(.*)$': '<rootDir>/prisma/$1',
+    '^@prisma/adapter-pg$': '<rootDir>/tests/__mocks__/prisma-adapter-pg.ts',
+    '^@prisma/client$': '<rootDir>/tests/__mocks__/generated-prisma-client.ts',
+    '^generated/prisma/(client)$': '<rootDir>/tests/__mocks__/generated-prisma-client.ts',
+    '^\\.\\./\\.\\./generated/prisma/client$': '<rootDir>/tests/__mocks__/generated-prisma-client.ts',
+    '^stripe$': '<rootDir>/tests/__mocks__/stripe.ts',
   },
   collectCoverageFrom: [
     'src/**/*.ts',
@@ -26,7 +30,7 @@ const config: Config = {
       statements: 80,
     },
   },
-  setupFilesAfterSetup: [],
+  setupFiles: ['<rootDir>/tests/setup.ts'],
 };
 
 export default config;
